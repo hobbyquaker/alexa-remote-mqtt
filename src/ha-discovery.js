@@ -182,7 +182,10 @@ export function discoveryModel({ name, get, pkg, jsonPayloads = true }) {
           ...availability(name, 2),
           {
             t: `${name}/status/${d.topic}/connected`,
-            avty_tpl: boolTpl("'online' if VAL else 'offline'"),
+            // the template of an entry of an availability *list* is `val_tpl`; `avty_tpl` expands
+            // to `availability_template`, which Home Assistant's schema for such an entry does not
+            // allow - and it refuses the whole device payload over it (core 0.15.2)
+            val_tpl: boolTpl("'online' if VAL else 'offline'"),
           },
         ],
         components,

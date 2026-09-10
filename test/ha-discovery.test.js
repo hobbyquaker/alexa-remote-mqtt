@@ -50,7 +50,8 @@ test('an echo is unavailable on its own when amazon reports it offline', () => {
   assert.equal(kitchen.availability.length, 2);
   assert.equal(kitchen.availability[0].t, 'alexa/connected');
   assert.equal(kitchen.availability[1].t, 'alexa/status/Kitchen/connected');
-  assert.match(kitchen.availability[1].avty_tpl, /value_json\.val/);
+  assert.equal(kitchen.availability[1].avty_tpl, undefined);
+  assert.match(kitchen.availability[1].val_tpl, /value_json\.val/);
 });
 
 test('entity topics, unique ids and commands', () => {
@@ -95,7 +96,7 @@ test('templates follow --no-json-payloads', () => {
   assert.equal(kitchen.components.mute.val_tpl, "{{ 'true' if value == 'true' else 'false' }}");
   assert.equal(kitchen.components.connected.val_tpl, "{{ 'ON' if value == 'true' else 'OFF' }}");
   assert.equal(kitchen.components.notifications.val_tpl, '{{ value | length }}');
-  assert.equal(kitchen.availability[1].avty_tpl, "{{ 'online' if value == 'true' else 'offline' }}");
+  assert.equal(kitchen.availability[1].val_tpl, "{{ 'online' if value == 'true' else 'offline' }}");
   // <name>/info is not a status item, its template never changes
   assert.equal(bridge.components.push.val_tpl, "{{ 'ON' if value_json.push else 'OFF' }}");
 });
