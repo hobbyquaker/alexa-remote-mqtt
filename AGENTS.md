@@ -14,11 +14,13 @@ It is one of many `xyz2mqtt` adapters by the same author (lgtv2mqtt, lgsb2mqtt, 
 hue2mqtt.js, hm2mqtt.js, ...), all following the
 [mqtt-smarthome](https://github.com/mqtt-smarthome/mqtt-smarthome) architecture (spec 2.x).
 Consistency with that convention and with the sibling adapters is a hard requirement: the shared
-~80% lives in the core library, decisions for the whole fleet in the
-[master roadmap](https://github.com/hobbyquaker/mqtt-interfaces) (D-n) and the core's ROADMAP
-(C-n). `ROADMAP.md` in this repo is the local plan and the 2.0 implementation spec (A-n, OQ-40+);
-lgtv2mqtt 3.0 is the reference migration. When in doubt, prefer the fleet-wide standard over a
-local quick fix.
+~80% lives in the core library, decisions for the whole fleet in the plan of
+[mqtt-interfaces](https://github.com/hobbyquaker/mqtt-interfaces), kept at `../she-agent/roadmap-readmes/mqtt-interfaces.md`
+(D-n), and the core's ROADMAP (C-n). The roadmap of this repo — the local plan, the decisions (A-n),
+the open questions (OQ-40+) and the 2.0 implementation spec as appendices with its section numbers
+(§1–§10) — is kept in the maintainer's agents repository, checked out next to this one as
+`../she-agent/roadmap-items/alexa-remote-mqtt/`. lgtv2mqtt 3.0 is the reference migration. When in doubt, prefer
+the fleet-wide standard over a local quick fix.
 
 ## MQTT conventions
 
