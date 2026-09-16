@@ -1,5 +1,7 @@
 # alexa-remote-mqtt
 
+[![mqtt-smarthome](https://img.shields.io/badge/mqtt-smarthome-blue.svg)](https://github.com/mqtt-smarthome/mqtt-smarthome)
+
 Node.js CLI that bridges Amazon Echo devices to MQTT, built on
 [alexa-remote2](https://www.npmjs.com/package/alexa-remote2) and
 [mqtt-interfaces-core](https://github.com/hobbyquaker/mqtt-interfaces-core).
