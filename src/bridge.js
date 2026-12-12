@@ -8,7 +8,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import AlexaRemote from 'alexa-remote2';
 import { toBoolean, toVolume } from 'mqtt-interfaces-core';
-import { installPushReassembly } from './push-reassembly.js';
 
 /**
  * Make a device name safe for use as a single MQTT topic level: MQTT forbids '/', '+' and '#'
@@ -537,23 +536,12 @@ export class AlexaRemoteMqtt {
       this.log.debug('alexa <', ev.command, JSON.stringify(ev.payload));
       if (ev.command === 'PUSH_MICROPHONE_STATE') this.onMicrophoneState(ev.payload);
     });
-    a.on('ws-unknown-message', msg => this.log.debug('alexa < unknown message:', msg));
+    // alexa-remote2 (8.2.0 and later) reassembles push messages split across HTTP/2 chunks itself and
+    // reports the ones it still cannot parse here - such a message is lost, so say so.
+    a.on('ws-unknown-message', msg => this.log.warn('alexa push message could not be parsed:', msg));
     a.on('ws-unknown-command', (command, payload) =>
       this.log.debug('alexa < unknown command:', command, JSON.stringify(payload)),
     );
-    // alexa-remote2 parses each HTTP/2 chunk separately and silently drops messages that span
-    // several chunks (all larger media events). Reassemble chunks and surface remaining failures.
-    const hookPush = () => {
-      const push = a.alexahttp2Push;
-      if (!push) return;
-      if (!push.__armHooked) {
-        push.__armHooked = true;
-        push.on('unexpected-response', msg => this.log.warn('alexa push message could not be parsed:', msg));
-      }
-      if (installPushReassembly(push, this.log.warn)) this.log.debug('alexa push chunk reassembly installed');
-    };
-    hookPush();
-    a.on('ws-connect', hookPush);
 
     const dev = ev => a.find(ev.deviceSerialNumber);
 

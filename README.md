@@ -232,12 +232,6 @@ mosquitto_sub -v -t 'homeassistant/+/alexa-remote-mqtt_+/+/config' --retained-on
   awk '{print $1}' | xargs -I{} mosquitto_pub -r -n -t {}
 ```
 
-## Known upstream issue
-
-alexa-remote2 8.x drops push messages that are split across several HTTP/2 chunks (all larger
-media/player events). alexa-remote-mqtt works around this by reassembling chunks before they reach the
-library; see `alexa-remote2-issue-draft.md`.
-
 ## Credits
 
 alexa-remote-mqtt is a thin layer on top of the hard work of others:

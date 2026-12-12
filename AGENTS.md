@@ -57,9 +57,6 @@ CHANGELOG.md and README.md.
 - `src/ha-discovery.js` — `discoveryModel()`: pure builder of the HA discovery model, one device
   per music-capable Echo plus a bridge device (`via_device`), per-device availability from
   `status/<device>/connected`. Templates switch on `jsonPayloads` via the local `tpl()` helper.
-- `src/push-reassembly.js` — work-around wrapping alexa-remote2's HTTP/2 push `data` listener to
-  reassemble JSON directives split across chunks (see "Known upstream issue" in README and
-  `alexa-remote2-issue-draft.md`). Pure `findJsonEnd`/`createReassembler` are unit tested.
 - `src/install.js` — `--install`/`--uninstall` via the core installer: template unit
   `alexa-remote-mqtt@<name>`, `/etc/alexa-remote-mqtt/<name>.env`,
   `/var/lib/alexa-remote-mqtt/<name>/cookie.json`. The `beforeStart` hook copies an existing login
@@ -112,9 +109,11 @@ A release that needs an unreleased core change waits for that core version to be
 - The systemd unit sets `ALEXA_REMOTE_MQTT_COOKIE_FILE` via `Environment=`, so `cookieFile` must
   stay out of the instance env file: systemd reads `EnvironmentFile` _after_ `Environment=`
   (`ENV_OPTIONS` in `src/install.js`).
-- `src/push-reassembly.js` monkey-patches internals of alexa-remote2 (`alexa-http2push.js`).
-  Re-check it whenever alexa-remote2 is upgraded; it should become a no-op once upstream
-  fixes the chunking (see `alexa-remote2-issue-draft.md`).
+- Push messages split across HTTP/2 chunks are reassembled by alexa-remote2 itself since 8.2.0
+  (1.0–2.0.4 carried a work-around that wrapped the library's stream listener; with 8.2.0 it made
+  the listener throw). Do not touch the push client's stream from here.
+  `test/push-events.test.js` feeds raw chunks through the library's real push client with a fake
+  HTTP/2 session — keep it green when alexa-remote2 is upgraded.
 - Mute is emulated (volume 0 + restore), see `publishMuted()` / the `mute` command.
 - Commands trigger real devices (speech, announcements on `all`). Don't run `set` commands
   against an account in use without the owner's ok.

@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.0.5 (2026-12-12)
+
+### Fixed
+
+- **alexa-remote2 8.2.0 reassembles push messages itself; the work-around is gone.** alexa-remote2
+  up to 8.1.1 parsed every HTTP/2 data chunk of the push connection as a complete message, so the
+  larger directives that arrive split across chunks — player state, `NotifyNowPlayingUpdated`, media
+  events — were dropped, while small ones such as volume changes came through. alexa-remote-mqtt
+  had worked around that since 1.0 by wrapping the library's stream listener and feeding it
+  reassembled text. alexa-remote2 8.2.0 fixes it upstream
+  ([Apollon77/alexa-remote#311](https://github.com/Apollon77/alexa-remote/issues/311)) — thank you
+  @Apollon77! It now expects the raw chunks, and the old wrapper made its listener throw on the
+  first push message that carried JSON. 2.0.4 allows alexa-remote2 `^8.1.1`, so **a fresh install
+  of 2.0.4 picks up 8.2.0 and is affected — update to 2.0.5.** The topics and payloads are
+  unchanged: `player_state`, `media` and the refresh after a track change are fed by the push
+  connection as before, now by the library alone.
+- A push message that still cannot be parsed is logged at `warn` (`alexa push message could not
+be parsed: …`), now through alexa-remote2's `ws-unknown-message` event instead of a listener on
+  its internals.
+
+### Changed
+
+- alexa-remote2 `^8.2.0`. Besides the push fix it brings the cookie refresh and login fixes of
+  8.2.0 (no endless re-initialisation when a refresh fails or the login returns no `macDms`; an
+  existing cookie that is still valid is kept when a refresh fails).
+- mqtt-interfaces-core `^0.18.0` (from 0.15.2): an availability entry is left out of the Home
+  Assistant discovery until its item has a value (0.17.0) — the per-Echo `connected` item is
+  published by the first poll — and the readback and child devices, which this adapter does not
+  use.
+- Development: eslint 10, `@eslint/js` 10, globals 17, prettier 3.10; `npm audit` reports nothing.
+
 ## 2.0.4
 
 ### Fixed
