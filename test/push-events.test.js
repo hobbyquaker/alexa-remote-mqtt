@@ -74,6 +74,7 @@ function setup(t) {
   const alexa = new AlexaRemote();
   alexa._options = {};
   alexa.authApiBearerToken = 'token';
+  alexa.authApiBearerExpiry = Date.now() + 3_600_000; // an expired token would be renewed over the network
   alexa.serialNumbers = { G090: KITCHEN, G091: BATH };
   alexa.names = {};
   alexa.friendlyNames = {};
@@ -113,6 +114,42 @@ const PLAYER_STATE = {
   error: false,
   errorMessage: null,
 };
+
+test('a missing access token is reported and the push connection is retried', async t => {
+  const { alexa, logged } = setup(t);
+  let failures = 1;
+  alexa.updateApiBearerToken = callback => callback(failures-- > 0 ? new Error('token request failed') : null);
+
+  alexa.initPushConnection();
+  assert.equal(alexa.alexahttp2Push.stream ?? null, null, 'no connection without a token');
+  assert.ok(logged.some(([level, text]) => level === 'warn' && text.includes('token request failed')));
+
+  await new Promise(resolve => setTimeout(resolve, 1200)); // the first retry comes after 1 s
+  assert.ok(alexa.alexahttp2Push.stream, 'push stream opened by the retry');
+});
+
+test('a connection that stops answering pings is reported lost, stop() ends it', async t => {
+  const { alexa, logged } = setup(t);
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const stream = await connected(alexa);
+  const push = alexa.alexahttp2Push;
+  stream.emit('data', Buffer.from(`${BOUNDARY}\r\n`));
+  assert.ok(logged.some(([level, text]) => level === 'info' && text.includes('push connection established')));
+
+  push.client.ping = () => {}; // no answer from now on
+  t.mock.timers.tick(180_000);
+  t.mock.timers.tick(30_000);
+  assert.ok(logged.some(([level, text]) => level === 'warn' && text.includes('No Pong received')));
+  assert.equal(push.isConnected(), false);
+
+  t.mock.timers.tick(1000);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(push.stream, 'reconnected');
+
+  alexa.stop();
+  assert.equal(push.stream, null);
+  assert.equal(push.client, null);
+});
 
 test('a player state split across several data chunks reaches status/<device>/player_state', async t => {
   const { alexa, published, logged, refreshed } = setup(t);

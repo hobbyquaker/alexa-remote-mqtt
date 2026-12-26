@@ -28,7 +28,7 @@
     "alexa-remote-mqtt": "bin/alexa-remote-mqtt.js"
   },
   "dependencies": {
-    "alexa-remote2": "^8.2.0",
+    "alexa-remote2": "^8.2.1",
     "mqtt-interfaces-core": "^0.18.0"
   },
   "engines": {
