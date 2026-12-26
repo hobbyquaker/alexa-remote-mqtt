@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.0.6 (2026-12-26)
+
+### Fixed
+
+- **A lost push connection is noticed and restored** — by alexa-remote2 8.2.1, thank you @Apollon77!
+  When Amazon silently stopped answering on the push connection, nothing was logged, the connection
+  was not reopened and live events (player state, volume, media, voice commands) stayed away until the
+  next cookie refresh or a restart; only polling went on. Now `alexa push connection lost (…)` is logged and the
+  connection is reopened.
+- **The push connection is retried when Amazon hands out no access token at the first attempt.**
+  Until now it stayed off for good after that, with `alexa push connection was never initialised` in
+  the log.
+- The push connection and its timers are closed on shutdown and before a new connection is opened
+  after a cookie refresh.
+
+### Changed
+
+- alexa-remote2 `^8.2.1`. A fresh npm install of 2.0.5 already gets it; **the Docker image of 2.0.5
+  contains 8.2.0**, so Docker users need this release for the fixes above.
+
 ## 2.0.5 (2026-12-12)
 
 ### Fixed
